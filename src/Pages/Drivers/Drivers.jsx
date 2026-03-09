@@ -11,7 +11,7 @@ import img3 from '../../assets/images/driving.png'
 import img4 from '../../assets/images/vichel.png'
 const Drivers = () => {
   const [isModalOpen , setIsModalOpen]= useState(false)
-  const [requestUser, setRequestuser] = useState({})
+  const [requestUser, setRequestuser] = useState({})  
 
   const handleShowRequestUserDelails = (data) => {
     setIsModalOpen(true)
