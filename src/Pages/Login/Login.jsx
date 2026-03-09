@@ -1,13 +1,30 @@
 import { Button, Checkbox, Form, Input } from 'antd';
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useLoginMutation } from '../../redux/feature/auth/authApi';
+import { useDispatch } from 'react-redux';
+import { handleResponse } from '../../utils/formatedResponse';
+import { setUser } from '../../redux/feature/auth/authSlice';
+
 
 const Login = () => {
 
-    // handle loging data 
-    const onFinish = (values) => {
-      console.log(values);
-    };
+  const [loginUser, { isLoading }] = useLoginMutation();
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const onFinish = async (values) => {
+   
+    const loginData = { ...values, fcmToken: "admin-token-123" };
+    
+    await handleResponse(
+      loginUser(loginData),
+      "Login Successful!"
+    ).then((res) => {
+      dispatch(setUser({ user: res.data.user, token: res.data.accessToken }));
+      navigate("/");
+    });
+  };
   return (
     <div
             className="gap-0 flex-col flex justify-center items-center"
@@ -128,28 +145,10 @@ const Login = () => {
                     </div>
 
                     <Form.Item style={{ marginBottom: 0 }}>
-                        <Button
-                            type="primary"
-                            htmlType="submit"
-                            className="login-form-button rounded-3xl"
-                            block
-                            style={{
-                                height: "52px",
-                                fontWeight: "400px",
-                                fontSize: "18px",
-                                background: "#2AB9A4",
-                                marginTop: "56px",
-                                
-                            }}
-                        >
-                            <Link
-                                className="login-form-forgot "
-                                style={{ color: "white" }}
-                                to="/"
-                            >
+              
+                          <Button loading={isLoading} htmlType="submit"> 
                                 Sign In
-                            </Link>
-                        </Button>
+                   </Button>
                     </Form.Item>
                 </Form>
             </div>

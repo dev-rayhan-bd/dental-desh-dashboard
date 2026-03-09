@@ -1,129 +1,95 @@
-import income from './assets/images/profit.png'
 import profileUser from './assets/images/profileuser.png'
 import deliveryMan from './assets/images/deliveryman.png'
 import deliver from './assets/images/delivery.png'
 import DailyOverViewChart from './Components/DailyOverViewChart/DailyOverViewChart'
-import IncomeOverview from './Components/IncomeOverview/IncomeOverview'
 import { Link } from 'react-router-dom'
 import ProfileUpdateRequest from './Components/ProfileUpdateRequest/ProfileUpdateRequest'
 import './App.css'
-import img1 from './assets/images/user1.png'
-import img2 from './assets/images/user2.png'
-import img3 from './assets/images/driving.png'
-import img4 from './assets/images/vichel.png'
+
+import { useGetDashboardStatsQuery } from './redux/feature/admin/adminApi'
+import { Spin } from 'antd' 
+import { useState } from 'react'
+
 function App() {
 
-  // 
-  const data = [
-    // {
-    //   title: 'Total Income',
-    //   icon: income,
-    //   count: "$8250",
-    // },
+ const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
+
+
+  const { data: stats, isLoading, isError } = useGetDashboardStatsQuery(selectedYear);
+
+//  console.log("stats--->>>",stats?.data?.chartData);
+  const cardData = [
     {
       title: 'Total User',
       icon: profileUser,
-      count: "852,650",
+      count: stats?.data?.totalUser?.toLocaleString() || "0",
     },
     {
       title: 'Total Driver',
       icon: deliveryMan,
-      count: "52,650",
+      count: stats?.data?.totalDriver?.toLocaleString() || "0",
     },
     {
       title: 'Total Delivery',
       icon: deliver,
-      count: "82,650",
+      count: stats?.data?.totalDelivery?.toLocaleString() || "0",
     }
-  ]
+  ];
 
+  const dataSource = stats?.data?.chartData
 
+  if (isLoading) {
+    return (
+        <div className="flex justify-center items-center h-screen">
+        <Spin size="large">
+            <div style={{ padding: '50px' }} /> 
+        </Spin>
+      </div>
+    );
+  }
 
-  // table data 
-  const dataSource = [
-    {
-        key: "#12333",
-        name: "Devon Lane",
-        img: img1,
-        email: "gmail@gmail.com",
-        contact: 324189454648487,
-        vichelType : 'car',
-        vichelNumber: "A 23445355",
-        drivingLicense: img3,
-        vichelImg : img4,
-        passport: 759175632578,
-        location: "xyz road, y house",
-    },
-    {
-        key: "#12333",
-        name: "Kathryn Murphy",
-        img: img2,
-        vichelType : 'car',
-        vichelNumber: "A 23445355",
-        drivingLicense: img3,
-        vichelImg : img4,
-        contact: 324189454648487,
-        passport: 759175632578,
-        email: "gmail@gmail.com",
-        location: "xyz road, y house",
-    },
-    {
-        key: "#12333",
-        name: "Devon Lane",
-        img: img1,
-        vichelType : 'car',
-        vichelNumber: "A 23445355",
-        drivingLicense: img3,
-        vichelImg : img4,
-        contact: 324189454648487,
-        passport: 759175632578,
-        email: "gmail@gmail.com",
-        location: "xyz road, y house",
-    },
- 
-];
+  if (isError) return <p className="text-red-500">Error loading dashboard stats.</p>;
 
   return (
     <div>
-
-      {/*  statistics card for dashboard home page */}
-      <div className="grid grid-cols-4 justify-center items-center gap-5">
-        {
-          data?.map((item, index) => <div className='w-full h-full flex justify-center items-center  flex-col gap-3 py-7 bg-[#FEFEFE] p-2 rounded-md' key={index}>
-            <p className='text-2xl font-medium'>{item?.title}</p>
-            <img src={item?.icon} className='my-[5px]' />
-            <p className='text-3xl font-semibold'>{item?.count}</p>
-          </div>)
-        }
+      {/* Statistics Cards */}
+   <div className="grid grid-cols-3 gap-5">
+        {cardData.map((item, index) => (
+          <div key={index} className='bg-white p-5 rounded-md flex flex-col items-center'>
+            <p className='text-xl font-medium'>{item.title}</p>
+            <img src={item.icon} alt="" className="my-2" />
+            <p className='text-2xl font-bold'>{item.count.toLocaleString()}</p>
+          </div>
+        ))}
       </div>
 
-      {/* Chart */}
-      <div className='grid grid-cols-2 mt-5 gap-5'>
-        <div className='w-full h-full bg-white p-4 rounded-md'>
-          <DailyOverViewChart />
-
+      {/* Charts Section */}
+      <div className='grid grid-cols-1 lg:grid-cols-2 mt-5 gap-5'>
+        <div className='w-full h-full bg-white p-4 rounded-md shadow-sm'>
+  
+        <DailyOverViewChart 
+            chartData={dataSource} 
+            setYear={setSelectedYear} 
+            selectedYear={selectedYear}
+          />
         </div>
-        <div className='w-full h-full bg-white p-4 rounded-md'>
-          {/* <IncomeOverview /> */}
+        <div className='w-full h-full bg-white p-4 rounded-md shadow-sm'>
+           {/*  IncomeOverview */}
         </div>
       </div>
 
-
-      {/* Profile update request section */}
-      <div className="mt-5 bg-[white] p-5 rounded-md">
-
-        <div className='flex justify-between items-center gap-2 mb-3 p-5'>
-          <p className='text-xl font-semibold'>Profile Update Request</p> <Link to={`/profile-update-request`}>
+      {/* Profile Update Requests */}
+      <div className="mt-5 bg-white p-5 rounded-md shadow-sm">
+        <div className='flex justify-between items-center gap-2 mb-3'>
+          <p className='text-xl font-semibold'>Profile Update Request</p> 
+          <Link to={`/profile-update-request`} className="text-[#2AB9A4] font-medium underline">
             View all
           </Link>
         </div>
-
         <ProfileUpdateRequest dataSource={dataSource} />
       </div>
-
-
     </div>
   )
 }
 
-export default App
+export default App;

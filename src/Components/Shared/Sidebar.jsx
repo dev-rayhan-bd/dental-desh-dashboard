@@ -5,13 +5,19 @@ import { IoIosArrowForward } from 'react-icons/io'
 import { IoSettingsOutline } from 'react-icons/io5'
 import { LiaCubeSolid, LiaUserCogSolid } from 'react-icons/lia'
 import { MdOutlineDashboard } from 'react-icons/md'
-import { NavLink, useLocation } from 'react-router-dom'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import img from '../../assets/images/DentalDesh.png'
+import { useDispatch, useSelector } from 'react-redux'
+import { logout, selectCurrentToken } from '../../redux/feature/auth/authSlice'
+
 const Sidebar = () => {
   const [openIndex, setOpenIndex] = useState(null);
 
   const contentRefs = useRef([]);
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const token = useSelector(selectCurrentToken);
 
 
   const links = [
@@ -82,6 +88,15 @@ const Sidebar = () => {
     setOpenIndex((prevIndex) => (prevIndex === index ? null : index));
   };
 
+  const handleAuthClick = () => {
+    if (token) {
+      dispatch(logout());
+      navigate('/auth/login');
+    } else {
+      navigate('/auth/login');
+    }
+  };
+
 
   useEffect(() => {
     if (openIndex !== null && contentRefs.current[openIndex]) {
@@ -97,7 +112,7 @@ const Sidebar = () => {
 
   return (
     <div id='sidebar' className='flex flex-col gap-5  mt-[30px]'>
-      <img src={img} className='w-[150px] mb-[40px] mx-auto' alt="" />
+      <img src={img} className='w-[150px] mb-[40px] mx-auto' alt="Logo" />
     {
       links?.map((item, index) => {
         const isActive = item.path === pathname;
@@ -108,22 +123,19 @@ const Sidebar = () => {
               {isSubMenuActive ? <div className='absolute left-0  bg-black h-[45px] w-2  ' style={{
                 borderRadius: "0 8px 8px 0",
               }}> 
-              </div>: ""}
+              </div>: null}
               <div onClick={() => toggleAccordion(index)}
                 className={`cursor-pointer flex justify-start ml-8  mr-3 gap-2 items-center text-[var(--primary-color)] ${isSubMenuActive ? "bg-black text-white "  : "bg-white"} py-[12px] px-2  rounded-tr-md    text-[16px] mb-[1px]`}
               >
                 {item?.icon}
                 {item?.label}
-                <IoIosArrowForward />
+                <IoIosArrowForward size={16} />
 
               </div>
 
               <div
                 ref={(el) => (contentRefs.current[index] = el)}
-                className='accordion-content ml-8 mr-3 overflow-hidden transition-max-height duration-300 ease-in-out cursor-pointer  '
-                style={{
-                  maxHeight: openIndex === index ? `${contentRefs.current[index]?.scrollHeight}px` : '0px'
-                }}
+                className='accordion-content ml-8 mr-3 overflow-hidden transition-max-height duration-300 ease-in-out cursor-pointer'
               >
                 {
                   item?.sub_menu?.map((sub_item, subIndex) => {
@@ -132,7 +144,7 @@ const Sidebar = () => {
                       <NavLink
                         to={sub_item?.path}
                         key={subIndex}
-                        className={`flex justify-center items-center  ${isSubItemActive ? "bg-[#2A2A2A] text-white" : "bg-white text-[var(--primary-color)]  "}  px-2  w-full py-2 mb-[1px] cursor-pointer `}
+                        className={`flex justify-start items-center  ${isSubItemActive ? "bg-[#2A2A2A] text-white" : "bg-white text-[var(--primary-color)]  "}  px-2  w-full py-2 mb-[1px] cursor-pointer `}
                       >
                         {sub_item?.icon}
                         {sub_item?.label}
@@ -152,7 +164,7 @@ const Sidebar = () => {
                 isActive ?  <div className='absolute left-0   bg-[#2A2A2A]  h-[48px] w-[6px]  ' style={{
                   borderRadius: "0 8px 8px 0",
                 }}>
-                </div> : ""
+                </div> : null
               }
              
               <NavLink
@@ -167,7 +179,18 @@ const Sidebar = () => {
         }
       })
     }
-
+    
+    <button
+      onClick={handleAuthClick}
+      className={`cursor-pointer flex justify-start ml-8 mr-3 gap-2 items-center py-[12px] px-2 rounded-tr-md rounded-br-md font-medium text-[16px] ${
+        token 
+          ? 'bg-red-400 text-white hover:bg-red-500' 
+          : 'bg-[#2A2A2A] text-white hover:bg-[#444444]'
+      } transition-colors`}
+    >
+      <FaRegUserCircle size={25} />
+      {token ? 'Logout' : 'Login'}
+    </button>
 
   </div >
   )
