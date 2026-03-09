@@ -15,11 +15,11 @@ function App() {
 
   // 
   const data = [
-    {
-      title: 'Total Income',
-      icon: income,
-      count: "$8250",
-    },
+    // {
+    //   title: 'Total Income',
+    //   icon: income,
+    //   count: "$8250",
+    // },
     {
       title: 'Total User',
       icon: profileUser,
@@ -104,7 +104,7 @@ function App() {
 
         </div>
         <div className='w-full h-full bg-white p-4 rounded-md'>
-          <IncomeOverview />
+          {/* <IncomeOverview /> */}
         </div>
       </div>
 
