@@ -2,27 +2,60 @@ import { baseApi } from "../../api/baseApi";
 
 const managementApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
+
     getAllUsers: builder.query({
-      query: (params) => ({ url: "/user/all", params }),
+      query: (params) => ({
+        url: "/user/all",
+        method: "GET",
+        params: params, // { page, limit, search, role: 'user' }
+      }),
       providesTags: ["User"],
     }),
-    getAllDrivers: builder.query({
-      query: (params) => ({ url: "/rider/all", params }),
-      providesTags: ["Driver"],
-    }),
-    blockUser: builder.mutation({
+
+    toggleBlockUser: builder.mutation({
       query: ({ id, status }) => ({
         url: `/user/block-user/${id}`,
         method: "PATCH",
-        body: { status },
+        body: { status }, // status: 'blocked' or 'in-progress'
       }),
-      invalidatesTags: ["User", "Driver"],
+      invalidatesTags: ["User"],
+    }),
+  
+    deleteUser: builder.mutation({
+      query: (id) => ({
+        url: `/user/delete-user/${id}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["User"],
+    }),
+       getSingleUser: builder.query({
+      query: (id) => ({
+        url: `/user/single/${id}`,
+        method: "GET",
+      }),
+      providesTags: ["User"],
+    }),
+        getAllDrivers: builder.query({
+      query: (params) => ({
+        url: "/rider/all",
+        method: "GET",
+        params: params, // { search, vehicleType, isAvailable, page }
+      }),
+      providesTags: ["Driver"],
+    }),
+
+    getSingleDriver: builder.query({
+      query: (id) => ({
+        url: `/rider/single/${id}`,
+        method: "GET",
+      }),
+      providesTags: ["Driver"],
     }),
   }),
 });
 
 export const { 
   useGetAllUsersQuery, 
-  useGetAllDriversQuery, 
-  useBlockUserMutation 
+  useToggleBlockUserMutation, 
+  useDeleteUserMutation ,useGetSingleUserQuery,useGetAllDriversQuery,useGetSingleDriverQuery
 } = managementApi;

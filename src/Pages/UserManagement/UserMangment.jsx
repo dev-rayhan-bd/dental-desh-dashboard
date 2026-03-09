@@ -1,171 +1,228 @@
-import { Table } from 'antd'
-import React from 'react'
-import { CiSearch } from 'react-icons/ci'
-import { FaArrowLeft } from 'react-icons/fa'
-import { Link } from 'react-router-dom'
-import img1 from "../../assets/images/user1.png"
-import img2 from "../../assets/images/user2.png"
-import { MdBlock } from 'react-icons/md'
+import React, { useState } from 'react';
+import { Table, Input, Select, Popconfirm, Tag, Button, Modal, Spin, Descriptions, Avatar } from 'antd';
+import { CiSearch } from 'react-icons/ci';
+import { FaArrowLeft } from 'react-icons/fa';
+import { Link } from 'react-router-dom';
+import { MdBlock} from 'react-icons/md';
+import { IoEyeOutline } from 'react-icons/io5';
+import { 
+    useGetAllUsersQuery, 
+    useGetSingleUserQuery,
+    useToggleBlockUserMutation, 
+    useDeleteUserMutation 
+} from '../../redux/feature/management/managementApi';
+import { handleResponse } from '../../utils/formatedResponse';
+
 const UserManagement = () => {
 
-  const columns = [
-    {
-      title: "SL no",
-      dataIndex: "key",
-      key: "key",
-    },
-    {
-      title: "User's Name",
-      dataIndex: "name",
-      key: "name",
-      render: (_, record) => {
-        return (
-          <div className="flex items-center gap-2">
-            <img
-              src={record?.img}
-              className="w-[40px] h-[40px] rounded-[8px]"
-              alt=""
-            />
-            <p className="font-medium">{record?.name}</p>
-          </div>
-        );
-      },
-    },
-    {
-      title: "Email",
-      dataIndex: "email",
-      key: "email",
-    },
-    {
-      title: "Contact Number",
-      dataIndex: "contactNumber",
-      key: "contactNumber",
-    },
-    {
-      title: "Gender",
-      dataIndex: "gender",
-      key: "gender",
-    },
-    {
-      title: "Date of Birth",
-      dataIndex: "dob",
-      key: "dob",
-    },
-    {
-      title: "Location",
-      dataIndex: "location",
-      key: "location",
-    },
-    {
-      title: "Action",
-      dataIndex: "action",
-      key: "action",
-      render: () => (
-        <button className="bg-red-500 text-white p-2 rounded">
-          <MdBlock size={20} />
-        </button>
-      ),
-    },
-  ];
+    const [params, setParams] = useState({
+        page: 1,
+        limit: 10,
+        search: "",
+        status: undefined,
+        role: 'user'
+    });
 
-
-  const dataSource = [
-    {
-      key: "#12333",
-      name: "Kathryn Murphy",
-      img: img1, 
-      email: "bockely@att.com",
-      contactNumber: "(201) 555-0124",
-      gender: "Male",
-      dob: "4/4/04",
-      location: "West Greenwich, RI7",
-    },
-    {
-      key: "#12334",
-      name: "Devon Lane",
-      img: img2, 
-      email: "csilvers@rizon.com",
-      contactNumber: "(219) 555-0114",
-      gender: "Female",
-      dob: "9/23/08",
-      location: "Jericho, NY 11753",
-    },
-    {
-      key: "#12335",
-      name: "Foysal Rahman",
-      img: img1,
-      email: "qamaho@gmail.com",
-      contactNumber: "(316) 555-0116",
-      gender: "Male",
-      dob: "7/27/02",
-      location: "Aurora, OR 97002",
-    },
-    {
-      key: "#12336",
-      name: "Hari Danang",
-      img: img1,
-      email: "xterris@gmail.com",
-      contactNumber: "(907) 555-0101",
-      gender: "Male",
-      dob: "10/6/01",
-      location: "Midland Park, NJ 072",
-    },
-    {
-      key: "#12337",
-      name: "Floyd Miles",
-      img: img1 ,
-      email: "xterris@gmail.com",
-      contactNumber: "(505) 555-0125",
-      gender: "Male",
-      dob: "5/27/04",
-      location: "Saint Cloud, FL 349",
-    },
-    
-  ];
   
+    const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+    const [selectedUserId, setSelectedUserId] = useState(null);
 
 
+    const { data, isLoading, isFetching } = useGetAllUsersQuery(params);
+    const [toggleBlock] = useToggleBlockUserMutation();
+    const [deleteUser] = useDeleteUserMutation();
 
+    const handleBlockAction = async (id, currentStatus) => {
+        const newStatus = currentStatus === 'blocked' ? 'in-progress' : 'blocked';
+        await handleResponse(
+            toggleBlock({ id, status: newStatus }),
+            `User is now ${newStatus === 'blocked' ? 'Blocked' : 'Active'}`
+        );
+    };
 
-  return (
-    <div className='p-5 bg-white rounded-md'>
+    // eslint-disable-next-line no-unused-vars
+    const handleDelete = async (id) => {
+        await handleResponse(deleteUser(id), "User deleted successfully");
+    };
 
-      <div className="flex justify-between item-center ">
-        <div className="flex items-center gap-2">
-          <Link to={-1}><FaArrowLeft size={18} className='text-[var(--primary-color)] ' /></Link>
-          <span className='font-semibold text-[20px]'>User</span></div>
-        <div>
-          <div className="relative">
-            <input
-              type="text"
-              placeholder="Search here..."
-              className="w-full pl-10 pr-4 py-1 rounded-md border border-gray-300 focus:border-blue-500 focus:outline-none focus:ring-1 "
+    const handleShowDetails = (id) => {
+        setSelectedUserId(id);
+        setIsDetailModalOpen(true);
+    };
+
+ 
+    const columns = [
+        {
+            title: "SL no",
+            key: "sl",
+            render: (_, __, index) => (params.page - 1) * params.limit + index + 1,
+            width: 80,
+        },
+        {
+            title: "User's Name",
+            dataIndex: "fullName",
+            render: (text, record) => (
+                <div className="flex items-center gap-3">
+                    <Avatar src={record?.image} size="large" className="border" />
+                    <span className="font-medium text-gray-700">{text || "N/A"}</span>
+                </div>
+            ),
+        },
+        { title: "Email", dataIndex: "email", key: "email" },
+        { title: "Contact", dataIndex: "contact", key: "contact" },
+        { 
+            title: "Status", 
+            dataIndex: "status",
+            render: (status) => (
+                <Tag color={status === 'blocked' ? 'error' : 'success'} className="px-3 rounded-full">
+                    {status === 'blocked' ? 'Blocked' : 'Active'}
+                </Tag>
+            )
+        },
+        {
+            title: "Action",
+            key: "action",
+            align: 'center',
+            render: (_, record) => (
+                <div className="flex gap-2 justify-center">
+                    <Button 
+                        type="text" 
+                        className="text-[#2AB9A4] hover:bg-[#2AB9A41a]"
+                        icon={<IoEyeOutline size={22} />} 
+                        onClick={() => handleShowDetails(record._id)}
+                    />
+
+                    <Popconfirm
+                        title={`Are you sure to ${record.status === 'blocked' ? 'Unblock' : 'Block'}?`}
+                        onConfirm={() => handleBlockAction(record._id, record.status)}
+                    >
+                        <Button 
+                            type="text" 
+                            className={record.status === 'blocked' ? 'text-green-500' : 'text-red-500'}
+                            icon={<MdBlock size={20} />} 
+                        />
+                    </Popconfirm>
+
+                    {/* <Popconfirm title="Delete this user permanently?" onConfirm={() => handleDelete(record._id)}>
+                        <Button type="text" danger icon={<MdDeleteOutline size={20} />} />
+                    </Popconfirm> */}
+                </div>
+            ),
+        },
+    ];
+
+    return (
+        <div className='p-6 bg-white rounded-xl shadow-sm min-h-[80vh]'>
+            {/* Header & Filters */}
+            <div className="flex flex-col lg:flex-row justify-between items-center gap-4 mb-10">
+                <div className="flex items-center gap-3">
+                    <Link to="/"><FaArrowLeft size={18} className='text-[#2AB9A4]' /></Link>
+                    <h2 className='text-2xl font-bold text-gray-800 m-0'>User Management</h2>
+                </div>
+
+                <div className="flex flex-wrap gap-4 w-full lg:w-auto">
+                    <Input
+                        placeholder="Search by name or email"
+                        prefix={<CiSearch className="text-gray-400" />}
+                        className="w-full lg:w-72 h-11"
+                        allowClear
+                        onChange={(e) => setParams(prev => ({ ...prev, search: e.target.value, page: 1 }))}
+                    />
+
+                    <Select
+                        placeholder="Filter Status"
+                        className="w-full lg:w-44 h-11"
+                        allowClear
+                        onChange={(val) => setParams(prev => ({ ...prev, status: val, page: 1 }))}
+                        options={[
+                            { label: 'Active Users', value: 'in-progress' },
+                            { label: 'Blocked Users', value: 'blocked' },
+                        ]}
+                    />
+                </div>
+            </div>
+
+            {/* Table */}
+            <Table
+                columns={columns}
+                dataSource={data?.data?.result}
+                loading={isLoading || isFetching}
+                rowKey="_id"
+                pagination={{
+                    current: params.page,
+                    pageSize: params.limit,
+                    total: data?.data?.meta?.total,
+                    onChange: (page) => setParams(prev => ({ ...prev, page })),
+                    showTotal: (total) => `Total ${total} users`,
+                }}
             />
-            <span className="absolute left-3 top-2.5 text-gray-400">
 
-              <CiSearch />
-            </span>
-          </div>
+            {/* Detail Modal Integration */}
+            <UserDetailsModal 
+                userId={selectedUserId} 
+                open={isDetailModalOpen} 
+                onClose={() => {
+                    setIsDetailModalOpen(false);
+                    setSelectedUserId(null);
+                }} 
+            />
         </div>
-      </div>
+    );
+};
 
 
-      {/* User Management table */}
-      <div className='mt-5'>
-        <Table dataSource={dataSource} columns={columns} className="custom-pagination" pagination={{
-          pageSize: 5,
-          showTotal: (total, range) => `Showing ${range[0]}-${range[1]} out of ${total}`,
-          locale: {
-            items_per_page: '',
-            prev_page: 'Previous',
-            next_page: 'Next',
-          },
-        }} />
-      </div>
 
+const UserDetailsModal = ({ userId, open, onClose }) => {
+    const { data, isLoading } = useGetSingleUserQuery(userId, { skip: !userId });
+    const user = data?.data;
 
-    </div>
-  )
-}
+    return (
+        <Modal
+            title={<span className="text-lg">User Profile Information</span>}
+            open={open}
+            onCancel={onClose}
+            footer={null}
+            width={650}
+            centered
+        >
+            {isLoading ? (
+                <div className="py-20 flex justify-center"><Spin size="large" /></div>
+            ) : user ? (
+                <div className="py-5">
+                    <div className="flex flex-col items-center bg-gray-50 p-6 rounded-xl mb-6">
+                        <Avatar size={100} src={user.image} className="border-4 border-white shadow-md" />
+                        <h3 className="mt-4 text-2xl font-bold text-gray-800 m-0">{user.fullName}</h3>
+                        <p className="text-gray-500 mb-2">{user.email}</p>
+                        <Tag color="blue" className="px-4 py-1 rounded-full uppercase font-bold tracking-wider">
+                            {user.role}
+                        </Tag>
+                    </div>
 
-export default UserManagement
+                    <Descriptions bordered column={2} size="middle">
+                        <Descriptions.Item label="Contact No" span={2}>{user.contact}</Descriptions.Item>
+                        <Descriptions.Item label="Business ID" span={2}>{user.businessId || "N/A"}</Descriptions.Item>
+                        <Descriptions.Item label="Location" span={2}>{user.location}</Descriptions.Item>
+                        <Descriptions.Item label="Date of Birth">
+                            {user.dob ? new Date(user.dob).toLocaleDateString() : "N/A"}
+                        </Descriptions.Item>
+                        <Descriptions.Item label="Join Date">
+                            {new Date(user.createdAt).toLocaleDateString()}
+                        </Descriptions.Item>
+                        <Descriptions.Item label="Verification">
+                            {user.isOtpVerified ? <Tag color="success">Verified</Tag> : <Tag color="warning">Pending</Tag>}
+                        </Descriptions.Item>
+                        <Descriptions.Item label="Account Status">
+                            <span className={user.status === 'blocked' ? "text-red-500 font-bold" : "text-green-500 font-bold"}>
+                                {user.status === 'blocked' ? 'BLOCKED' : 'ACTIVE'}
+                            </span>
+                        </Descriptions.Item>
+                    </Descriptions>
+                </div>
+            ) : (
+                <div className="text-center py-10 text-gray-400">User data not found.</div>
+            )}
+        </Modal>
+    );
+};
+
+export default UserManagement;
