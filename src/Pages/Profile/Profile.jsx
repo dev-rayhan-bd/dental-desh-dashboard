@@ -1,322 +1,197 @@
-import React, {useState } from "react";
-import { Button, Form, Input } from "antd";
-import { CiEdit } from "react-icons/ci";
-import profile from '../../assets/images/admin.png'
+import React, { useState, useEffect } from "react";
+import { Button, Form, Input, Spin } from "antd";
 import { IoCameraOutline } from "react-icons/io5";
-const admin = false;
+import { 
+    useGetAdminProfileQuery, 
+    useUpdateAdminProfileMutation, 
+    useChangePasswordMutation 
+} from "../../redux/feature/auth/authApi";
+import { handleResponse } from "../../utils/formatedResponse";
+
 const Profile = () => {
-    const [image, setImage] = useState();
-    const [form] = Form.useForm()
+    const [form] = Form.useForm();
+    const [passwordForm] = Form.useForm();
     const [tab, setTab] = useState(new URLSearchParams(window.location.search).get('tab') || "Profile");
-    const [passError, setPassError] = useState('')
-    const handlePageChange = (tab) => {
-        setTab(tab);
+    const [imageFile, setImageFile] = useState(null); 
+    const [imagePreview, setImagePreview] = useState(null); 
+
+
+    const { data: profileData, isLoading: isProfileLoading } = useGetAdminProfileQuery();
+    const [updateProfile, { isLoading: isUpdating }] = useUpdateAdminProfileMutation();
+    const [changePassword, { isLoading: isChanging }] = useChangePasswordMutation();
+
+    const user = profileData?.data;
+
+const avatar ="https://cdn-icons-png.flaticon.com/512/149/149071.png"
+  useEffect(() => {
+    if (user) {
+        form.setFieldsValue({
+            fullName: user.fullName,
+            email: user.email,
+            mobileNumber: user.contact,
+            address: user.location,
+        });
+
+    }
+}, [user, form]);
+
+    const handleTabChange = (newTab) => {
+        setTab(newTab);
         const params = new URLSearchParams(window.location.search);
-        params.set('tab', tab);
+        params.set('tab', newTab);
         window.history.pushState(null, "", `?${params.toString()}`);
     };
 
-    const handleChange = (e) => {
+    const handleImageChange = (e) => {
         const file = e.target.files[0];
-        setImage(file)
-
-    }
-    const onFinish = (values) => {
-        if (values?.new_password === values.current_password) {
-            return setPassError('your old password cannot be your new password')
-        }
-        if (values?.new_password !== values?.confirm_password) {
-            return setPassError("Confirm password doesn't match")
-        } else {
-            setPassError('')
+        if (file) {
+            setImageFile(file);
+            setImagePreview(URL.createObjectURL(file)); 
         }
     };
-    const onEditProfile = (values) => {
-        const data = {
-            profile_image: image,
-            name: values.fullName,
+
+
+    const onEditProfile = async (values) => {
+        const formData = new FormData();
+        
+
+        const bodyData = {
+            fullName: values.fullName,
             contact: values.mobileNumber,
-            address: values.address
+            location: values.address
+        };
+
+        formData.append("body", JSON.stringify(bodyData));
+        if (imageFile) {
+            formData.append("image", imageFile);
         }
-    }
+
+        await handleResponse(updateProfile(formData), "Profile updated successfully!");
+    };
+
+
+    const onFinishPassword = async (values) => {
+        const payload = {
+            oldPassword: values.current_password,
+            newPassword: values.new_password
+        };
+
+        await handleResponse(changePassword(payload), "Password updated successfully!")
+            .then(() => passwordForm.resetFields());
+    };
+
+    if (isProfileLoading) return <div className="flex justify-center p-20"><Spin size="large" /></div>;
 
     return (
-        <div>
+        <div className="bg-[#FEFEFE] rounded-md p-8">
 
-            <div className='rounded-md   bg-[#FEFEFE]'>
-
-                <div className=' py-9 px-10 rounded flex items-center justify-center flex-col gap-6'>
-                    <div className='relative w-[140px] h-[124px] mx-auto'>
-                        <input type="file" onInput={handleChange} id='img' style={{ display: "none" }} />
-                        <img
-                            style={{ width: 140, height: 140, borderRadius: "100%" }}
-                            src={profile}
-                            alt=""
-                        />
-
-                        {
-                            tab === "Profile" && <label
-                                htmlFor="img"
-                                className='
-                            absolute top-[80px] -right-2
-                            bg-[var(--primary-color)]
-                            rounded-full
-                            w-6 h-6
-                            flex items-center justify-center
-                            cursor-pointer
-                        '
-                            >
-                               <IoCameraOutline  className="text-white"  />
-                            </label>
-                        }
-
-                    </div>
-                    <div className='w-fit'>
-                        <p className=' text-[#575757] text-[24px] leading-[32px] font-semibold'>{`Mr. Admin`}</p>
-                    </div>
-                </div>
-
-                <div className="flex items-center justify-center gap-6 mb-6">
-                    <p
-                        onClick={() => handlePageChange("Profile")}
-                        className={`
-                        ${tab === "Profile" ? "border-[var(--primary-color)] border-b-2 font-semibold text-[var(--primary-color)]" : "border-b-2 border-transparent font-normal text-gray-600"}
-                        cursor-pointer text-[16px] leading-5  
-                    `}
-                    >
-                        Edit Profile
-                    </p>
-                    <p
-                        onClick={() => handlePageChange("Change Password")}
-                        className={`
-                        ${tab === "Change Password" ? "border-[var(--primary-color)] border-b-2 font-semibold text-[var(--primary-color)]" : "border-b-2 border-transparent font-normal  text-gray-600"}
-                         cursor-pointer text-base leading-[18px]  
-                    `}
-                    >
-                        Change Password
-                    </p>
-                </div>
-                {
-                    tab === "Profile"
-                        ?
-                        <div
-                            className='max-w-[480px] mx-auto rounded-lg p-6'
-
+            <div className='flex items-center justify-center flex-col gap-4 mb-10'>
+                <div className='relative w-[140px] h-[140px]'>
+                    <input type="file" onChange={handleImageChange} id='img' className="hidden" accept="image/*" />
+                    <img
+                        className="w-full h-full rounded-full object-cover border-4 border-[#2AB9A41a]"
+              src={imagePreview || user?.image || avatar} 
+                        alt="profile"
+                    />
+                    {tab === "Profile" && (
+                        <label
+                            htmlFor="img"
+                            className='absolute bottom-2 right-2 bg-[var(--primary-color)] rounded-full w-8 h-8 flex items-center justify-center cursor-pointer shadow-md'
                         >
-                            <h1 className='text-center text-[var(--primary-color)] leading-7 text-2xl font-medium mb-7'>Edit Your
-                                Profile</h1>
-                            <Form
-                                onFinish={onEditProfile}
-                                layout="vertical"
-                                form={form}
-                            >
-                                    <Form.Item
-                                        name="fullName"
-                                        label={<p className="text-[16px]  font-normal">User
-                                            Name</p>}
-                                    >
-                                        <Input
-                                            style={{
-                                                width: "100%",
-                                                height: 40,
-                                                border: "",
-                                                borderRadius: "5px",
-                                                color: "#919191",
-                                                outline: "none"
-                                            }}
-                                            className='text-[16px] leading-5 '
-                                            placeholder="Asadujjaman"
-                                        />
-                                    </Form.Item>
-                                    <Form.Item
-                                        name="email"
-                                        label={<p className=" text-[16px] font-normal">Email</p>}
-                                    >
-                                        <Input
-                                            style={{
-                                                width: "100%",
-                                                height: 40,
-                                                borderRadius: "5px",
-                                                color: "#919191",
-                                                outline: "none"
-                                            }}
-                                            className='text-[16px] leading-5'
-                                            placeholder={`xyz@gmail.com`}
-                                        />
-                                    </Form.Item>
+                            <IoCameraOutline className="text-white text-lg" />
+                        </label>
+                    )}
+                </div>
+                <div className='text-center'>
+                    <p className='text-[#575757] text-[24px] font-semibold m-0'>{user?.fullName || "Mr. Admin"}</p>
+                    <p className='text-gray-400 m-0'>{user?.role?.toUpperCase()}</p>
+                </div>
+            </div>
 
-                                    <Form.Item
-                                        name="mobileNumber"
-                                        label={<p className="text-[#919191] text-[16px] leading-5 font-normal">Contact
-                                            no</p>}
-                                    >
-                                        <Input
-                                            style={{
-                                                width: "100%",
-                                                height: 48,
-                                                borderRadius: "5px",
-                                                color: "#919191",
-                                                outline: "none"
-                                            }}
-                                            className='text-[16px] leading-5'
-                                            placeholder="+9900700007"
-                                        />
-                                    </Form.Item>
-                                    <Form.Item
-                                        name="address"
-                                        label={<p className="text-[#919191] text-[16px] leading-5 font-normal">Address</p>}
-                                    >
-                                        <Input
-                                            style={{
-                                                width: "100%",
-                                                height: 48,
-                                                borderRadius: "5px",
-                                                color: "#919191",
-                                                outline: "none"
-                                            }}
-                                            className='text-[16px] leading-5'
-                                            placeholder="79/A Joker Vila, Gotham City"
-                                        />
-                                    </Form.Item> 
+            <div className="flex items-center justify-center gap-8 mb-10 border-b">
+                <p
+                    onClick={() => handleTabChange("Profile")}
+                    className={`pb-2 cursor-pointer text-[16px] transition-all ${tab === "Profile" ? "border-b-2 border-[var(--primary-color)] font-semibold text-[var(--primary-color)]" : "text-gray-500"}`}
+                >
+                    Edit Profile
+                </p>
+                <p
+                    onClick={() => handleTabChange("Change Password")}
+                    className={`pb-2 cursor-pointer text-[16px] transition-all ${tab === "Change Password" ? "border-b-2 border-[var(--primary-color)] font-semibold text-[var(--primary-color)]" : "text-gray-500"}`}
+                >
+                    Change Password
+                </p>
+            </div>
 
-                                <Form.Item
-                                    style={{
-                                        marginBottom: 0,
-                                        display: "flex",
-                                        alignItems: "center",
-                                        justifyContent: "center"
-                                    }}
-                                >
-                                    <Button
-                                        type="primary"
-                                        htmlType="submit"
-                                        block
-                                        style={{
-                                            width: 197,
-                                            height: 48,
-                                            color: "#FCFCFC",
-                                            backgroundColor : "#2AB9A4"
-                                        }}
-                                        className='font-normal text-[16px] leading-6 bg-[var(--primary-color)] rounded-full'
-                                    >
-                                        Save & Changes
-                                    </Button>
-                                </Form.Item>
-                            </Form>
-                        </div>
-                        :
-                        <div
-                            className='max-w-[481px] mx-auto rounded-lg p-6'
-
+      
+            <div className="max-w-[500px] mx-auto">
+                {tab === "Profile" ? (
+                    <Form form={form} onFinish={onEditProfile} layout="vertical">
+                        <Form.Item name="fullName" label="User Name">
+                            <Input className="h-11 rounded-md" />
+                        </Form.Item>
+                        <Form.Item name="email" label="Email">
+                            <Input className="h-11 rounded-md" disabled title="Email cannot be changed" />
+                        </Form.Item>
+                        <Form.Item name="mobileNumber" label="Contact No">
+                            <Input className="h-11 rounded-md" />
+                        </Form.Item>
+                        <Form.Item name="address" label="Address">
+                            <Input className="h-11 rounded-md" />
+                        </Form.Item>
+                        <Button
+                            type="primary"
+                            htmlType="submit"
+                            loading={isUpdating}
+                            block
+                            className="h-12 bg-[#2AB9A4] rounded-full mt-4 text-lg border-none"
                         >
-                            <h1 className='text-center text-[var(--primary-color)] leading-7 text-2xl font-medium mb-7'>Edit Your Profile</h1>
-                            <Form
-                                layout='vertical'
-                                onFinish={onFinish}
-                                form={form}
-                            >
-                                <Form.Item
-                                    name="current_password"
-                                    label={<p className="text-[#415D71] text-sm leading-5 poppins-semibold">Current
-                                        Password</p>}
-                                    rules={[
-                                        {
-                                            required: true,
-                                            message: "Please Enter Current Password!"
-                                        }
-                                    ]}
-                                >
-                                    <Input.Password
-                                        style={{
-                                            width: "100%",
-                                            height: "42px",
-                                            borderRadius: "5px",
-                                            color: "black",
-                                            outline: "none",
-
-                                        }}
-                                        type="text"
-                                        placeholder="***************"
-                                    />
-                                </Form.Item>
-
-
-                                <Form.Item
-                                    name="new_password"
-                                    rules={[
-                                        {
-                                            required: true,
-                                            message: "Please Enter New Password!"
-                                        }
-                                    ]}
-                                    label={<p className="text-[#415D71] text-sm leading-5 poppins-semibold">New
-                                        Password</p>}
-                                >
-                                    <Input.Password
-                                        style={{
-                                            width: "100%",
-                                            height: "42px",
-                                            borderRadius: "5px",
-                                            color: "black",
-                                            outline: "none",
-
-                                        }}
-                                        type="text"
-                                        placeholder="************"
-                                    />
-                                </Form.Item>
-
-                                <Form.Item
-                                    label={<p className="text-[#415D71] text-sm leading-5 poppins-semibold">Confirm
-                                        Password</p>}
-                                    name="confirm_password"
-                                    rules={[
-                                        {
-                                            required: true,
-                                            message: "Please Enter Confirm Password!"
-                                        }
-                                    ]}
-                                >
-                                    <Input.Password
-                                        style={{
-                                            width: "100%",
-                                            height: "42px",
-                                            borderRadius: "5px",
-                                            color: "black",
-                                            outline: "none",
-
-                                        }}
-                                        type="text"
-                                        placeholder="***************"
-                                    />
-                                </Form.Item>
-                                {passError && <p className="text-red-600 -mt-4 mb-2">{passError}</p>}
-                                <Form.Item
-                                    style={{
-                                        marginBottom: 0,
-                                        display: "flex",
-                                        alignItems: "center",
-                                        justifyContent: "center"
-                                    }}
-                                >
-                                    <Button
-                                        type="primary"
-                                        htmlType="submit"
-                                        block
-                                        style={{
-                                            width: 197,
-                                            height: 48,
-                                            color: "#FFFFFF",
-                                            backgroundColor : "#2AB9A4"
-                                        }}
-                                        className='font-normal text-[16px] leading-6 bg-[var(--primary-color)] rounded-full'
-                                    >
-                                        Save Changes
-                                    </Button>
-                                </Form.Item>
-                            </Form>
-                        </div>
-                }
+                            Save Changes
+                        </Button>
+                    </Form>
+                ) : (
+                    <Form form={passwordForm} onFinish={onFinishPassword} layout="vertical">
+                        <Form.Item
+                            name="current_password"
+                            label="Current Password"
+                            rules={[{ required: true, message: "Required!" }]}
+                        >
+                            <Input.Password className="h-11 rounded-md" placeholder="***************" />
+                        </Form.Item>
+                        <Form.Item
+                            name="new_password"
+                            label="New Password"
+                            rules={[{ required: true, min: 8, message: "Min 8 characters required!" }]}
+                        >
+                            <Input.Password className="h-11 rounded-md" placeholder="***************" />
+                        </Form.Item>
+                        <Form.Item
+                            name="confirm_password"
+                            label="Confirm Password"
+                            dependencies={['new_password']}
+                            rules={[
+                                { required: true, message: "Required!" },
+                                ({ getFieldValue }) => ({
+                                    validator(_, value) {
+                                        if (!value || getFieldValue('new_password') === value) return Promise.resolve();
+                                        return Promise.reject(new Error('Passwords do not match!'));
+                                    },
+                                }),
+                            ]}
+                        >
+                            <Input.Password className="h-11 rounded-md" placeholder="***************" />
+                        </Form.Item>
+                        <Button
+                            type="primary"
+                            htmlType="submit"
+                            loading={isChanging}
+                            block
+                            className="h-12 bg-[#2AB9A4] rounded-full mt-4 text-lg border-none"
+                        >
+                            Update Password
+                        </Button>
+                    </Form>
+                )}
             </div>
         </div>
     );

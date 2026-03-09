@@ -3,70 +3,43 @@ import { baseApi } from "../../api/baseApi";
 const authApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     login: builder.mutation({
-      query: (userInfo) => ({
-        url:"/auth/login",
-        method: "POST",
-        body: userInfo,
-      }),
+      query: (data) => ({ url: "/auth/admin/login", method: "POST", body: data }),
     }),
-
-    sendOtp: builder.mutation({
-      query: (args) => ({
-        url: '/auth/forget-password',
-        method: "POST",
-        body: args,
-        
-      }),
-      invalidatesTags: ["user"],
-    }),
-    resendOtp: builder.mutation({
-      query: (args) => ({
-        url: '/auth/resend-reset-code',
-        method: "POST",
-        body: args,
-        
-      }),
-      invalidatesTags: ["user"],
+    forgotPassword: builder.mutation({
+      query: (data) => ({ url: "/auth/forgotPass", method: "POST", body: data }),
     }),
     verifyOtp: builder.mutation({
-      query: (args) => ({
-        url: '/auth/verify-reset-otp',
-        method: "POST",
-        body: args,
-        
-      }),
-      invalidatesTags: ["user"],
+      query: (data) => ({ url: "/auth/verifyOtp", method: "POST", body: data }),
     }),
-    resetPass: builder.mutation({
-      query: (args) => ({
-        url: '/auth/reset-password',
-        method: "POST",
-        body: args,
-        
+    resetPassword: builder.mutation({
+      query: (data) => ({ url: "/auth/resetPass", method: "POST", body: data }),
+    }),
+    // প্রোফাইল ডেটা দেখার জন্য
+    getAdminProfile: builder.query({
+      query: () => "/user/profile",
+      providesTags: ["user"],
+    }),
+    // প্রোফাইল এডিট (এখানে FormData ব্যবহার হবে)
+    updateAdminProfile: builder.mutation({
+      query: (data) => ({
+        url: "/user/edit-profile",
+        method: "PATCH",
+        body: data, // FormData passed from component
       }),
       invalidatesTags: ["user"],
     }),
     changePassword: builder.mutation({
-      query: (args) => ({
-        url: '/auth/change-password',
-        method: "POST",
-        body: args,
-        
-      }),
-      invalidatesTags: ["user"],
+      query: (data) => ({ url: "/auth/changePassword", method: "POST", body: data }),
     }),
-updateAdminProfile: builder.mutation({
-      query: (args) => ({
-        url: '/super-admin/update-profile',
-        method: "PATCH",
-        body: args,
-        
-      }),
-      invalidatesTags: ["user"],
-    }),
-
-
   }),
 });
 
-export const { useLoginMutation,useResetPassMutation,useSendOtpMutation,useVerifyOtpMutation,useResendOtpMutation,useUpdateAdminProfileMutation,useChangePasswordMutation} = authApi;
+export const {
+  useLoginMutation,
+  useForgotPasswordMutation,
+  useVerifyOtpMutation,
+  useResetPasswordMutation,
+  useGetAdminProfileQuery,
+  useUpdateAdminProfileMutation,
+  useChangePasswordMutation,
+} = authApi;

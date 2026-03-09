@@ -1,61 +1,73 @@
-import { Button, Table } from 'antd';
+import { Table,  Spin } from 'antd';
 import { IoArrowBackSharp } from 'react-icons/io5';
-import { RiDeleteBin6Line } from 'react-icons/ri';
-
-
-
-const data = [
-    {
-        key: '1',
-        notification: 'A new user has applied for gold membership packages and waiting for approval, review the application for approval.',
-        time: 'Just Now',
-    },
-    {
-        key: '2',
-        notification: 'Swap ID #12344 failed due to insufficient balance on User A\'s account. Swap ID #12344 failed due to insufficient balance on User A\'s account.',
-        time: '30 min ago',
-    },
-    {
-        key: '3',
-        notification: 'Swap ID #12345 between User A and User B has been successfully completed. Swap ID #12345 between User A and User B has been successfully completed.',
-        time: '6 hours ago',
-    }
-]
+import { useNavigate } from 'react-router-dom';
+import { useGetNotificationsQuery, useMarkAllAsReadMutation } from '../../redux/feature/notification/notificationApi';
+import { useEffect } from 'react';
 
 const Notification = () => {
+    const navigate = useNavigate();
+    
+    const { data, isLoading, isFetching } = useGetNotificationsQuery();
+    const [markAllAsRead] = useMarkAllAsReadMutation();
+
+    const notifications = data?.data?.result || [];
+
+
+    useEffect(() => {
+        if (notifications.length > 0) {
+            markAllAsRead();
+        }
+    }, [notifications.length, markAllAsRead]);
+
     const columns = [
         {
-            dataIndex: 'notification',
-            key: 'notification',
-            render: text => <span>{text}</span>,
-        },
-        {
-            dataIndex: 'time',
-            key: 'time',
-            width: '150px',
-            render: text => <span>{text}</span>,
-        },
-        {
-            key: 'action',
-            width: '50px',
+            title: 'Notification',
+            dataIndex: 'message',
+            key: 'message',
             render: (text, record) => (
-                <Button type="text" icon={<RiDeleteBin6Line size={20} className='text-[#D9000A]' />} onClick={() => handleDelete(record.key)} />
+                <div className={record.isRead ? "text-gray-400" : "text-black font-medium"}>
+                    <p className="m-0 font-bold">{record.title}</p>
+                    <p className="m-0">{record.message}</p>
+                </div>
             ),
         },
+        {
+            title: 'Time',
+            dataIndex: 'createdAt',
+            key: 'createdAt',
+            width: '200px',
+            render: (date) => (
+                <span className="text-gray-400">
+                    {new Date(date).toLocaleString()}
+                </span>
+            ),
+        }
     ];
-    const handleDelete = key => {
-        console.log(`Delete notification with key: ${key}`);
-    }
-    return (
-        <div>
-            <div className="flex justify-between items-center gap-4">
-                <h3 className="text-[#242424] text-[20px] font-semibold flex items-center gap-2"> <IoArrowBackSharp className='text-[#2AB9A4]' />Notifications</h3>
 
+    if (isLoading) return <div className="flex justify-center p-20"><Spin size="large" /></div>;
+
+    return (
+        <div className="bg-white p-6 rounded-md">
+            <div className="flex items-center gap-4 mb-6">
+                <IoArrowBackSharp 
+                    onClick={() => navigate(-1)} 
+                    className='text-[#2AB9A4] cursor-pointer' 
+                    size={25} 
+                />
+                <h3 className="text-[#242424] text-[20px] font-semibold m-0">Notifications</h3>
             </div>
+
             <div>
-                <h2 className='text-[18px] font-semibold py-2'>Total 128 Notifications</h2>
-                <Table columns={columns} dataSource={data} pagination={false}
-                    className="custom-pagination" />
+                <h2 className='text-[18px] font-semibold py-2'>
+                    Total {notifications.length} Notifications
+                </h2>
+                <Table 
+                    columns={columns} 
+                    dataSource={notifications} 
+                    pagination={{ pageSize: 10 }}
+                    rowKey="_id"
+                    loading={isFetching}
+                />
             </div>
         </div>
     );

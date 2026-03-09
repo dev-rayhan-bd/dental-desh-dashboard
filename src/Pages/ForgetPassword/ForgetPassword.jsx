@@ -1,91 +1,65 @@
-import { Button, Form, Input, Typography } from "antd";
+import { Button, Form, Input } from "antd";
 import React from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { useForgotPasswordMutation } from "../../redux/feature/auth/authApi";
+import { handleResponse } from "../../utils/formatedResponse";
 
 const ForgetPassword = () => {
     const navigate = useNavigate();
-    const onFinish = (values) => {
-        navigate("/auth/otp")
+    const [forgotPassword, { isLoading }] = useForgotPasswordMutation();
+
+    const onFinish = async (values) => {
+  
+        await handleResponse(
+            forgotPassword(values),
+            "OTP sent to your email successfully!"
+        ).then(() => {
+     
+            navigate("/auth/otp", { state: { email: values.email } });
+        });
     };
+
     return (
-        <div className="bg-white flex justify-center items-center gap-0 "
-            style={{
-                width: "100%",
-                background: "#2AB9A4",
-                height: "100vh",
-            }}
-        >
-
-            <div className=" bg-white flex justify-center items-center rounded-lg">
+        <div className="flex justify-center items-center h-screen bg-[#2AB9A4]">
+            <div className="bg-white p-12 rounded-xl shadow-lg w-full max-w-[630px]">
                 <Form
-                    name="normal_login"
-                    className="password-form"
-                    initialValues={{
-                        remember: true,
-                    }}
-                    style={{ width: "630px", background: "white", borderRadius: "12px", padding: "90px 57px" }}
-
+                    layout="vertical"
                     onFinish={onFinish}
                 >
                     <div className="text-center mb-10">
-                        <h1 style={{ fontSize: "30px", color: "#494949", textAlign: "center" }}>Forget Password?</h1>
-                        <p>Please enter your email to get verification code</p>
+                        <h1 className="text-3xl font-bold text-[#494949]">Forget Password?</h1>
+                        <p className="text-gray-500 mt-2">Please enter your email to get verification code</p>
                     </div>
 
-                    <div style={{ marginBottom: "24px" }}>
-                        <label htmlFor="email" style={{ display: "block", marginBottom: "5px" }}> Email Address</label>
-                        <Form.Item
-                            style={{ marginBottom: 0 }}
-                            name="email"
-                            id="email"
-                            rules={[
-                                {
-                                    required: true,
-                                    message: "Please input your email!",
-                                },
-                            ]}
-                        >
-                            <Input
-                                placeholder="esteban_schiller@gmail.com"
-                                type="email"
-                                style={{
-                                    border: "1px solid #E0E4EC",
-                                    height: "52px",
-                                    background: "white",
-                                    borderRadius: "8px",
-                                    outline: "none",
-                                }}
+                    <Form.Item
+                        label="Email Address"
+                        name="email"
+                        rules={[
+                            { required: true, message: "Please input your email!" },
+                            { type: 'email', message: 'Please enter a valid email!' }
+                        ]}
+                    >
+                        <Input
+                            placeholder="example@gmail.com"
+                            className="h-12 border-[#E0E4EC] rounded-lg"
+                        />
+                    </Form.Item>
 
-                            />
-                        </Form.Item>
-                    </div>
-
-                    <Form.Item>
+                    <Form.Item className="mt-8">
                         <Button
                             type="primary"
                             htmlType="submit"
-                            className="login-form-button rounded-3xl"
+                            loading={isLoading}
                             block
-                            style={{
-                                height: "45px",
-                                fontWeight: "400px",
-                                fontSize: "18px",
-                                background: "#2AB9A4",
-                                color: "white",
-                                alignSelf: "bottom",
-                                marginTop: "30px",
-                            }}
+                            className="h-12 text-lg rounded-full bg-[#2AB9A4] border-none hover:!bg-[#239d8b]"
                         >
-                            <Link
-                                className="login-form-forgot "
-                                style={{ color: "#FFF" }}
-                                to="/auth/otp"
-                            >
-                                Countinue
-                            </Link>
-
+                            Continue
                         </Button>
                     </Form.Item>
+
+                    <p className="text-center mt-4">
+                        Back to <span onClick={() => navigate('/auth/login')} className="text-[#2AB9A4] cursor-pointer underline">Login</span>
+                    </p>
                 </Form>
             </div>
         </div>

@@ -1,128 +1,106 @@
-
 import { Button, Form, Input } from "antd";
-import React, { useState } from "react";
-import {Link, useNavigate} from "react-router-dom";
+import React from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useResetPasswordMutation } from "../../redux/feature/auth/authApi";
+import { handleResponse } from "../../utils/formatedResponse";
+import { toast } from "react-toastify";
 
 const UpdatePassword = () => {
     const navigate = useNavigate();
-    const [newPassError, setNewPassError] = useState("");
-    const [conPassError, setConPassError] = useState("");
-    const [curPassError, setCurPassError] = useState("");
-    const [err, setErr] = useState("");
-    
-    const onFinish = (values) => {
-    
+    const location = useLocation();
+    const email = location.state?.email;
+
+    // API Mutation
+    const [resetPassword, { isLoading }] = useResetPasswordMutation();
+
+    const onFinish = async (values) => {
+
+        if (!email) {
+            toast("Email session expired. Please start over.");
+            return navigate("/auth/forget-password");
+        }
+
+        const payload = {
+            email: email,
+            newPassword: values.password 
+        };
+
+        await handleResponse(
+            resetPassword(payload),
+            "Password reset successfully! Please login with your new password."
+        ).then(() => {
+      
+            navigate("/auth/login");
+        });
     };
 
     return (
-        <div
-            style={{
-                width: "100%",
-                background: "#2AB9A4",
-                height: "100vh",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center"
-            }}
-        >
-            <Form
-                name="normal_login"
-                className="login-form"
-                initialValues={{
-                    remember: true,
-                }}
-                style={{ width: "630px", background: "white", borderRadius : "12px", padding: "90px 57px" }}
-                onFinish={onFinish}
-            >
-                <h1 style={{ fontSize: "32px", color: "#38393E", marginBottom: "13px", textAlign: "center", fontWeight: "bold" }}>Set a new password</h1>
-                <p style={{ width: "275px", color: "#7D7E8A", fontSize: "14px", fontWeight: 400, textAlign: "center", margin: "0 auto 0 auto" }}>
-                Create a new password. Ensure it differs from
-                previous ones for security
-                </p>
+        <div className="flex justify-center items-center h-screen bg-[#2AB9A4]">
+            <div className="bg-white p-12 rounded-xl shadow-lg w-full max-w-[630px]">
+                <Form
+                    layout="vertical"
+                    onFinish={onFinish}
+                >
+                    <div className="text-center mb-10">
+                        <h1 className="text-3xl font-bold text-[#38393E]">Set a new password</h1>
+                        <p className="text-gray-500 mt-2 max-w-[300px] mx-auto">
+                            Create a new password. Ensure it differs from previous ones for security.
+                        </p>
+                    </div>
 
-                <div style={{ margin: "45px 0 20px 0" }}>
-                    <label style={{ display: "block", color: "#38393E", marginBottom: "5px" }} htmlFor="">New Password</label>
+                    {/* New Password */}
                     <Form.Item
+                        label="New Password"
                         name="password"
                         rules={[
-                            {
-                                required: true,
-                                message: "Please input your new Password!",
-                            },
+                            { required: true, message: "Please input your new password!" },
+                            { min: 8, message: "Password must be at least 8 characters!" }
                         ]}
-                        style={{ marginBottom: 0 }}
                     >
                         <Input.Password
-                            type="password"
                             placeholder="Enter New password"
-                            style={{
-                                border: "1px solid #E0E4EC",
-                                height: "52px",
-                                background: "white",
-                                borderRadius: "8px",
-                                outline: "none",
-                            }}
+                            className="h-12 border-[#E0E4EC] rounded-lg"
                         />
                     </Form.Item>
-                    {newPassError && <label style={{ display: "block", color: "red" }} htmlFor="error">{newPassError}</label>}
-                </div>
 
-                <div style={{ marginBottom: "40px" }}>
-                    <label style={{ display: "block", color: "#38393E", marginBottom: "5px" }} htmlFor="email">Confirm Password</label>
+                    {/* Confirm Password */}
                     <Form.Item
-                        style={{ marginBottom: 0 }}
+                        label="Confirm Password"
                         name="confirmPassword"
+                        dependencies={['password']} 
                         rules={[
-                            {
-                                required: true,
-                                message: "Please input your Confirm Password!",
-                            },
+                            { required: true, message: "Please confirm your password!" },
+                            ({ getFieldValue }) => ({
+                                validator(_, value) {
+                                    if (!value || getFieldValue('password') === value) {
+                                        return Promise.resolve();
+                                    }
+                                    return Promise.reject(new Error('The two passwords do not match!'));
+                                },
+                            }),
                         ]}
                     >
                         <Input.Password
-                            type="password"
-                            placeholder="Enter Confirm password"
-                            style={{
-                                border: "1px solid #E0E4EC",
-                                height: "52px",
-                                background: "white",
-                                borderRadius: "8px",
-                                outline: "none",
-                            }}
+                            placeholder="Confirm your password"
+                            className="h-12 border-[#E0E4EC] rounded-lg"
                         />
                     </Form.Item>
-                    {conPassError && <label style={{ display: "block", color: "red" }} htmlFor="error">{conPassError}</label>}
-                </div>
 
-                <Form.Item>
-                    <Button
-                        type="primary"
-                        htmlType="submit"
-                        block
-                        style={{
-                            border: "none",
-                            height: "51px",
-                            background: "#2AB9A4",
-                            color: "white",
-                            borderRadius: "30px",
-                            outline: "none",
-                            marginTop: ""
-                        }}
-                    >
-
-                        <Link
-                            className="login-form-forgot "
-                            style={{ color: "#FFF" }}
-                            to="/"
+                    <Form.Item className="mt-10">
+                        <Button
+                            type="primary"
+                            htmlType="submit"
+                            loading={isLoading}
+                            block
+                            className="h-12 text-lg rounded-full bg-[#2AB9A4] border-none hover:!bg-[#239d8b]"
                         >
                             Reset Password
-                        </Link>
-                    </Button>
-                </Form.Item>
-            </Form>
+                        </Button>
+                    </Form.Item>
+                </Form>
+            </div>
         </div>
     );
 };
 
 export default UpdatePassword;
-

@@ -1,85 +1,91 @@
+import React, { useState } from "react";
 import OtpInput from 'react-otp-input';
-import {Link, useNavigate} from "react-router-dom";
-import React, {useState} from "react";
-import {Button} from "antd";
+import { useLocation, useNavigate } from "react-router-dom";
+import { Button } from "antd";
+import { useVerifyOtpMutation, useForgotPasswordMutation } from "../../redux/feature/auth/authApi";
+import { handleResponse } from "../../utils/formatedResponse";
 
 const Otp = () => {
     const navigate = useNavigate();
+    const location = useLocation();
+    const email = location.state?.email || ""; 
+    
     const [otp, setOtp] = useState("");
-    const [err, setErr] = useState("");
-    const handleResendCode = () => {
+    
+    // Mutations
+    const [verifyOtp, { isLoading: isVerifying }] = useVerifyOtpMutation();
+    const [resendOtp, { isLoading: isResending }] = useForgotPasswordMutation();
 
-    }
-    const handleVerifyOtp = () => {
+    const handleVerifyOtp = async () => {
+        if (otp.length < 6) return;
+        
+        const payload = { email, otp };
+        
+        await handleResponse(
+            verifyOtp(payload),
+            "OTP Verified Successfully!"
+        ).then(() => {
+            navigate("/auth/update-password", { state: { email } });
+        });
+    };
 
-    }
+    const handleResendCode = async () => {
+        await handleResponse(
+            resendOtp({ email }),
+            "A new OTP has been sent to your email."
+        );
+    };
 
     return (
-        <div
-            style={{
-                width: "100%",
-                background: "#2AB9A4",
-                height: "100vh",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center"
-            }}
-        >
-            <div style={{ width: "630px", background: "white", padding: "90px 57px",  borderRadius : '12px'}}>
-                <h1 style={{ fontSize: "32px", color: "#6A6D7C", marginBottom: "13px", textAlign: "center" }}>Check your email</h1>
-                <p style={{ width: "380px", color: "#B8B8B8", margin: "0 auto 0 auto" }}>
-                    We sent a reset link to <span style={{ color: "#545454" }}> contact@dscode...com </span>
-                    enter 6 digit code that mentioned in the email
+        <div className="flex justify-center items-center h-screen bg-[#2AB9A4]">
+            <div className="bg-white p-12 rounded-xl shadow-lg w-full max-w-[630px]">
+                <h1 className="text-3xl font-bold text-[#6A6D7C] text-center mb-4">Check your email</h1>
+                <p className="text-center text-gray-400 max-w-[400px] mx-auto mb-8">
+                    We sent a reset link to <span className="text-gray-700 font-medium">{email || "your email"}</span>. 
+                    Enter the 6-digit code mentioned in the email.
                 </p>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", marginTop: "30px", }} className="py-7">
+
+                <div className="flex justify-center mb-8">
                     <OtpInput
                         value={otp}
                         onChange={setOtp}
                         numInputs={6}
+                        renderSeparator={<span className="mx-2"></span>}
+                        renderInput={(props) => <input {...props} />}
                         inputStyle={{
-                            height: "44px",
-                            width: "44px",
+                            height: "55px",
+                            width: "55px",
                             borderRadius: "8px",
-                            marginRight: "16px",
                             fontSize: "20px",
                             border: "1px solid #A9A9A9",
                             color: "#2B2A2A",
                             outline: "none"
                         }}
-                        renderInput={(props) => <input {...props} />}
                     />
                 </div>
+
                 <Button
                     onClick={handleVerifyOtp}
+                    loading={isVerifying}
+                    disabled={otp.length < 6}
                     block
-                    htmlType="submit"
-                    style={{
-                        height: "52px",
-                        fontWeight: "400px",
-                        fontSize: "18px",
-                        color: "white",
-                        background: "#2AB9A4",
-                        marginTop: "30px",
-                        border: "none",
-                        outline: "none",
-                        marginBottom: "20px",
-                        borderRadius : '30px'
-                    }}
+                    className="h-[52px] text-lg rounded-full bg-[#2AB9A4] text-white  border-none hover:bg-[#239d8b]"
                 >
-
-
-                    <Link
-                        className="login-form-forgot  "
-                        style={{ color: "#FFF" }}
-                        to="/auth/update-password"
-                    >
-                        Countinue
-                    </Link>
+                    Verify OTP
                 </Button>
-                <p className='flex  justify-center gap-2'>
-                    Didn’t receive code?
-                    <p onClick={handleResendCode} style={{ color: "#2AB9A4", textDecoration: "underline", cursor: "pointer" }}>Resend </p>
-                </p>
+
+                <div className="text-center mt-6">
+                    <p className="text-gray-500">
+                        Didn’t receive the code? {" "}
+                        <button 
+                            onClick={handleResendCode} 
+                            disabled={isResending}
+                            className="text-[#2AB9A4] underline font-medium disabled:text-gray-300"
+                        >
+                            {isResending ? "Sending..." : "Resend"}
+                        </button>
+                    </p>
+                </div>
             </div>
         </div>
     );

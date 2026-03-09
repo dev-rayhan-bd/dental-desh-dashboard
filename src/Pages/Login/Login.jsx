@@ -138,7 +138,7 @@ const Login = () => {
                         <Link
                             className="login-form-forgot "
                             style={{ }}
-                            to="/auth/forgot-password"
+                            to="/auth/forget-password"
                         >
                             Forgot Password
                         </Link>
