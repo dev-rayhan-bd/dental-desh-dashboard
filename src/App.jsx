@@ -2,13 +2,13 @@ import profileUser from './assets/images/profileuser.png'
 import deliveryMan from './assets/images/deliveryman.png'
 import deliver from './assets/images/delivery.png'
 import DailyOverViewChart from './Components/DailyOverViewChart/DailyOverViewChart'
-import { Link } from 'react-router-dom'
-import ProfileUpdateRequest from './Components/ProfileUpdateRequest/ProfileUpdateRequest'
+
 import './App.css'
 
 import { useGetDashboardStatsQuery } from './redux/feature/admin/adminApi'
 import { Spin } from 'antd' 
 import { useState } from 'react'
+import IncomeOverview from './Components/IncomeOverview/IncomeOverview'
 
 function App() {
 
@@ -33,6 +33,11 @@ function App() {
       title: 'Total Delivery',
       icon: deliver,
       count: stats?.data?.totalDelivery?.toLocaleString() || "0",
+    },
+    {
+      title: 'Total Income',
+      icon: deliver,
+      count: stats?.data?.totalIncome?.toLocaleString() || "100",
     }
   ];
 
@@ -53,7 +58,7 @@ function App() {
   return (
     <div>
       {/* Statistics Cards */}
-   <div className="grid grid-cols-3 gap-5">
+   <div className="grid grid-cols-4 gap-5">
         {cardData.map((item, index) => (
           <div key={index} className='bg-white p-5 rounded-md flex flex-col items-center'>
             <p className='text-xl font-medium'>{item.title}</p>
@@ -74,20 +79,11 @@ function App() {
           />
         </div>
         <div className='w-full h-full bg-white p-4 rounded-md shadow-sm'>
-           {/*  IncomeOverview */}
+           <IncomeOverview/>
         </div>
       </div>
 
-      {/* Profile Update Requests */}
-      <div className="mt-5 bg-white p-5 rounded-md shadow-sm">
-        <div className='flex justify-between items-center gap-2 mb-3'>
-          <p className='text-xl font-semibold'>Profile Update Request</p> 
-          <Link to={`/profile-update-request`} className="text-[#2AB9A4] font-medium underline">
-            View all
-          </Link>
-        </div>
-        <ProfileUpdateRequest dataSource={dataSource} />
-      </div>
+ 
     </div>
   )
 }

@@ -46,6 +46,12 @@ const Sidebar = () => {
       sub_menu: false
     },
     {
+      path: '/profile-update-request',
+      label: 'Rider Approvals',
+      icon: <LiaUserCogSolid size={25} />, 
+      sub_menu: false
+    },
+    {
       path: '/drivers',
       label: 'Drivers',
       icon: <LiaUserCogSolid size={25} />,

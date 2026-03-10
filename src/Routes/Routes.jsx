@@ -99,5 +99,6 @@ export const router = createBrowserRouter([
     {
         path: '/auth/update-password',
         element: <UpdatePassword />
-    }
+    },
+     { path: '/profile-update-request', element: <ProfileUpdatePage /> }
 ])

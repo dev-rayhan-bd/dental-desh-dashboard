@@ -1,91 +1,58 @@
 import React, { useState } from 'react'
 import ProfileUpdateRequest from '../../Components/ProfileUpdateRequest/ProfileUpdateRequest';
 import { FaArrowLeft } from 'react-icons/fa';
-import { Link } from 'react-router-dom';
-import { Pagination } from 'antd';
-import img1 from '../../assets/images/user1.png'
-import img2 from '../../assets/images/user2.png'
-import img3 from '../../assets/images/driving.png'
-import img4 from '../../assets/images/vichel.png'
+import { useNavigate } from 'react-router-dom';
+import { Pagination, Spin, Empty } from 'antd';
+import { useGetAllDriversQuery } from '../../redux/feature/management/managementApi';
+
 const ProfileUpdatePage = () => {
+    const navigate = useNavigate();
     const [current, setCurrent] = useState(1);
 
-    const onChange = (page) => {
-        setCurrent(page);
-    };
 
-    const dataSource = [
-        {
-            key: "#12333",
-            name: "Kathryn Murphy",
-            img: img1,
-            vichelType : 'car',
-            vichelNumber: "A 23445355",
-            drivingLicense: img3,
-            vichelImg : img4,
-            email: "gmail@gmail.com",
-            contact: 324189454648487,
-            passport: 759175632578,
-            location: "xyz road, y house",
-        },
-        {
-            key: "#12333",
-            name: "Hari Danang",
-            img: img2,
-            vichelType : 'car',
-            vichelNumber: "A 23445355",
-            drivingLicense: img3,
-            vichelImg : img4,
-            contact: 324189454648487,
-            passport: 759175632578,
-            email: "gmail@gmail.com",
-            location: "xyz road, y house",
-        },
-        {
-            key: "#12333",
-            name: "Floyd Miles",
-            img: img2,
-            vichelType : 'car',
-            vichelNumber: "A 23445355",
-            drivingLicense: img3,
-            vichelImg : img4,
-            contact: 324189454648487,
-            passport: 759175632578,
-            email: "gmail@gmail.com",
-            location: "xyz road, y house",
-        },
-        {
-            key: "#12333",
-            name: "Eleanor Pena",
-            img:img1,
-            vichelType : 'car',
-            vichelNumber: "A 23445355",
-            drivingLicense: img3,
-            vichelImg : img4,
-            contact: 324189454648487,
-            passport: 759175632578,
-            email: "gmail@gmail.com",
-            location: "xyz road, y house",
-        },
-    ];
+    const { data, isLoading, isFetching } = useGetAllDriversQuery({
+        status: 'pending',
+        page: current,
+        limit: 10
+    });
+
+    const riders = data?.data?.result || [];
+    const meta = data?.data?.meta;
 
     return (
-        <div className='bg-white rounded-md p-5'>
-            <div className='flex items-center gap-2 py-2'>
-                <Link to={-1}><FaArrowLeft className='text-[var(--primary-color)]' size={20} /></Link>
-                <p className='font-semibold '>Profile Update Request</p>
+        <div className='bg-white rounded-md p-6 min-h-[85vh] shadow-sm'>
+            <div className='flex items-center justify-between mb-8 border-b pb-4'>
+                <div className='flex items-center gap-3'>
+                    <button onClick={() => navigate(-1)} className="hover:bg-gray-100 p-2 rounded-full transition-all">
+                        <FaArrowLeft className='text-[#2AB9A4]' size={20} />
+                    </button>
+                    <h2 className='font-bold text-2xl m-0'>Rider Approval Requests</h2>
+                </div>
+                <div className='bg-[#2AB9A41a] px-4 py-1 rounded-full'>
+                    <span className='text-[#2AB9A4] font-bold'>Pending: {meta?.total || 0}</span>
+                </div>
             </div>
-            <ProfileUpdateRequest dataSource={dataSource} />
-            <div className='mt-2 flex items-center justify-center'>
-                <Pagination current={current}
-                    onChange={onChange}
-                    total={11}
-                    pageSize={1} 
-                    showSizeChanger={false}
-                    showTotal={(total, range) => `Showing ${range[0]}-${range[1]} out of ${total}`} />
-            </div>
+
+            {isLoading ? (
+                <div className="flex justify-center items-center h-64"><Spin size="large" /></div>
+            ) : riders.length > 0 ? (
+                <>
+                    <ProfileUpdateRequest dataSource={riders} isLoading={isFetching} />
+                    <div className='mt-10 flex justify-center border-t pt-6'>
+                        <Pagination 
+                            current={current}
+                            total={meta?.total || 0}
+                            onChange={(p) => setCurrent(p)}
+                            pageSize={10} 
+                            showTotal={(total) => `Total ${total} requests`}
+                        />
+                    </div>
+                </>
+            ) : (
+                <Empty className="py-20" description="No pending approval requests." />
+            )}
         </div>
     )
 }
 
-export default ProfileUpdatePage
+export default ProfileUpdatePage;

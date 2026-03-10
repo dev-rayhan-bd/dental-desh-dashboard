@@ -51,11 +51,19 @@ const managementApi = baseApi.injectEndpoints({
       }),
       providesTags: ["Driver"],
     }),
+        approveRider: builder.mutation({
+      query: (id) => ({
+        url: `/admin/approve-rider/${id}`,
+        method: "PATCH",
+      }),
+  
+      invalidatesTags: ["Driver", "User"], 
+    }),
   }),
 });
 
 export const { 
   useGetAllUsersQuery, 
   useToggleBlockUserMutation, 
-  useDeleteUserMutation ,useGetSingleUserQuery,useGetAllDriversQuery,useGetSingleDriverQuery
+  useDeleteUserMutation ,useGetSingleUserQuery,useGetAllDriversQuery,useGetSingleDriverQuery,useApproveRiderMutation
 } = managementApi;
