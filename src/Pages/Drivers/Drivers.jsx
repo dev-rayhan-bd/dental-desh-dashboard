@@ -20,7 +20,7 @@ const Drivers = () => {
         search: "", 
         vehicleType: undefined,
         isAvailable: undefined,
-        status: undefined // ব্লক/আনব্লক ফিল্টারের জন্য নতুন স্টেট
+        status: undefined 
     });
     
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -141,7 +141,7 @@ const Drivers = () => {
                             { label: 'Offline', value: 'false' },
                         ]}
                     />
-                    {/* ব্লক/আনব্লক ফিল্টার ড্রপডাউন */}
+       
                     <Select
                         placeholder="A/C Status"
                         allowClear

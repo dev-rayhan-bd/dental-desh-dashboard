@@ -18,7 +18,7 @@ const managementApi = baseApi.injectEndpoints({
         method: "PATCH",
         body: { status }, // status: 'blocked' or 'in-progress'
       }),
-      invalidatesTags: ["User"],
+      invalidatesTags: ["User","Driver"],
     }),
   
     deleteUser: builder.mutation({
@@ -26,7 +26,7 @@ const managementApi = baseApi.injectEndpoints({
         url: `/user/delete-user/${id}`,
         method: "DELETE",
       }),
-      invalidatesTags: ["User"],
+      invalidatesTags: ["User","Driver"],
     }),
        getSingleUser: builder.query({
       query: (id) => ({
