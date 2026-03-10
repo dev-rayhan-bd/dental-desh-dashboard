@@ -1,175 +1,185 @@
-import { Table } from 'antd'
-import React from 'react'
-import { CiSearch } from 'react-icons/ci'
-import { Link } from 'react-router-dom'
-import img1 from '../../assets/images/user1.png'
-import img2 from '../../assets/images/user2.png'
-import { FaArrowLeft } from 'react-icons/fa'
-import TransactionCard from '../../Components/TransactionCard/TransactionCard'
+import React, { useState } from 'react';
+import { Table, Input, DatePicker, Tag, Button } from 'antd';
+import { CiSearch } from 'react-icons/ci';
+import { FaArrowLeft } from 'react-icons/fa';
+import { Link } from 'react-router-dom';
+import { IoEyeOutline } from 'react-icons/io5';
+import { useGetAllOrdersQuery } from '../../redux/feature/order/orderApi';
+import { useGetDashboardStatsQuery } from '../../redux/feature/admin/adminApi';
+import TransactionCard from '../../Components/TransactionCard/TransactionCard';
+import OrderDetailsModal from '../../Components/Modal/OrderDetailsModal';
+import { ClockCircleOutlined, CheckCircleOutlined } from '@ant-design/icons';
 
 const Transaction = () => {
-  const columns = [
-    {
-      title: "SL no",
-      dataIndex: "key",
-      key: "key",
-    },
-    {
-      title: "User's Name",
-      dataIndex: "name",
-      key: "name",
-      render: (_, record) => {
+    const [params, setParams] = useState({
+        page: 1,
+        limit: 10,
+        search: "", 
+        status: undefined, 
+        date: undefined
+    });
+
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [selectedOrderId, setSelectedOrderId] = useState(null);
+
+    const { data: orderData, isLoading, isFetching } = useGetAllOrdersQuery(params);
+    const { data: statsData } = useGetDashboardStatsQuery();
+
+    const handleViewDetails = (id) => {
+        setSelectedOrderId(id);
+        setIsModalOpen(true);
+    };
+
+    const columns = [
+        {
+            title: "SL no",
+            render: (_, __, index) => (params.page - 1) * params.limit + index + 1,
+            width: 60,
+        },
+        {
+            title: "Tracking ID",
+            dataIndex: "trackingId",
+            key: "trackingId",
+            render: (id) => <span className="font-medium text-gray-600">#{id}</span>
+        },
+        {
+            title: "Customer",
+            dataIndex: "user",
+            render: (user) => user?.fullName || "Guest",
+        },
+        {
+            title: "Driver",
+            dataIndex: "rider",
+            render: (rider) => rider?.fullName || <Tag color="default">N/A</Tag>,
+        },
+        {
+            title: "Order Status",
+            dataIndex: "status",
+            render: (status) => {
+                const colors = {
+                    'pending': 'orange',
+                    'req accepted': 'blue',
+                    'percel picked': 'purple',
+                    'delivered': 'green'
+                };
+                return <Tag color={colors[status] || 'default'} className="uppercase text-[10px]">{status}</Tag>
+            }
+        },
+        {
+            title: "Amount",
+            dataIndex: ["paymentInfo", "deliveryCharge"],
+            render: (amt) => `$${amt?.toFixed(2)}`,
+        },
+        {
+            title: "Rider Earning",
+            dataIndex: ["paymentInfo", "riderEarnings"],
+            render: (amt) => `$${amt?.toFixed(2)}`,
+        },
+       {
+    title: "Payment Status",
+    dataIndex: ["paymentInfo", "riderPaymentStatus"], 
+    key: "riderPaymentStatus",
+    align: "center",
+    render: (status) => {
+    
+        const statusConfig = {
+            pending: {
+                color: "orange",
+                icon: <ClockCircleOutlined />,
+                label: "Pending",
+                className: "border-orange-200 bg-orange-50 text-orange-600"
+            },
+            paid: {
+                color: "green",
+                icon: <CheckCircleOutlined />,
+                label: "Paid",
+                className: "border-green-200 bg-green-50 text-green-600"
+            }
+        };
+
+        const current = statusConfig[status] || { color: "default", label: status || "N/A", icon: null };
+
         return (
-          <div className="flex items-center gap-2">
-            <img
-              src={record?.img}
-              className="w-[40px] h-[40px] rounded-[8px]"
-              alt=""
-            />
-            <p className="font-medium">{record?.name}</p>
-          </div>
+            <Tag 
+                icon={current.icon} 
+                color={current.color}
+                style={{ 
+                    borderRadius: '12px', 
+                    padding: '2px 12px', 
+                    fontWeight: '600',
+                    textTransform: 'capitalize', // প্রথম অক্ষর বড় হাতের করবে
+                    fontSize: '12px'
+                }}
+            >
+                {current.label}
+            </Tag>
         );
-      },
-    },
-    {
-      title: "Delivery Fee",
-      dataIndex: "deliveryFee",
-      key: "deliveryFee  ",
-    },
-    {
-      title: "Delivery Date",
-      dataIndex: "deliveryDate",
-      key: "deliveryDate  ",
-    },
+    }
+},
+        {
+            title: "Action",
+            key: "action",
+            align: 'center',
+            render: (_, record) => (
+                <Button 
+                    type="text" 
+                    className="text-[#2AB9A4]"
+                    icon={<IoEyeOutline size={22} />} 
+                    onClick={() => handleViewDetails(record._id)}
+                />
+            ),
+        },
+    ];
 
-    {
-      title: "User Name",
-      dataIndex: "userName",
-      key: "userName",
-    },
+    return (
+        <div className='p-6 bg-[#F8F9FA] rounded-lg min-h-screen'>
+            <div className="flex items-center gap-2 mb-6">
+                <Link to={-1}><FaArrowLeft size={18} className='text-[#2AB9A4]' /></Link>
+                <h2 className='text-xl font-bold m-0'>Financial Overview</h2>
+            </div>
 
-    {
-      title: "Paid Amount",
-      dataIndex: "paidAmount",
-      key: "paidAmount",
-    },
-    {
-      title: "Payment Type",
-      dataIndex: "paymentType",
-      key: "paymentType",
-    },
-    {
-      title: "Income",
-      dataIndex: "income",
-      key: "income",
-    },
+            <TransactionCard stats={statsData?.data} />
 
+            <div className="bg-white p-5 rounded-xl shadow-sm mt-8">
+                <div className="flex flex-col md:flex-row justify-between items-center gap-4 mb-6">
+                    <span className='font-bold text-lg text-gray-700'>Transaction History</span>
+                    <div className="flex gap-3">
+                        <DatePicker 
+                            placeholder="Filter by Date"
+                            className="h-10 w-44"
+                            onChange={(_, dateString) => setParams(prev => ({ ...prev, date: dateString, page: 1 }))}
+                        />
+                        <Input 
+                            placeholder="Search Tracking ID..." 
+                            prefix={<CiSearch />} 
+                            className="w-64 h-10"
+                            onChange={(e) => setParams(prev => ({ ...prev, search: e.target.value, page: 1 }))}
+                        />
+                    </div>
+                </div>
 
+                <Table 
+                    columns={columns} 
+                    dataSource={orderData?.data?.result} 
+                    loading={isLoading || isFetching}
+                    rowKey="_id"
+                    pagination={{
+                        current: params.page,
+                        pageSize: params.limit,
+                        total: orderData?.data?.meta?.total,
+                        onChange: (page) => setParams(prev => ({ ...prev, page })),
+                    }} 
+                />
+            </div>
 
-  ];
-
-
-  const dataSource = [
-    {
-      key: "#12333",
-      name: "Kathryn Murphy",
-      img: img1,
-      deliveryFee: "$24.00",
-      deliveryDate: "12/06/24",
-      userName: "Cameron Williamson",
-      paidAmount: "$24.00",
-      paymentType: "Online Payment",
-      income: "$4.00",
-    },
-    {
-      key: "#12334",
-      name: "Devon Lane",
-      img: img2,
-      deliveryFee: "$20.00",
-      deliveryDate: "10/06/24",
-      userName: "Jerome Bell",
-      paidAmount: "$20.00",
-      paymentType: "Online Payment",
-      income: "$6.00",
-    },
-    {
-      key: "#12335",
-      name: "Foysal Rahman",
-      img: img1,
-      deliveryFee: "$45.00",
-      deliveryDate: "10/06/24",
-      userName: "Theresa Webb",
-      paidAmount: "$45.00",
-      paymentType: "Online Payment",
-      income: "$4.00",
-    },
-    {
-      key: "#12336",
-      name: "Hari Danang",
-      img: img2,
-      deliveryFee: "$35.00",
-      deliveryDate: "05/06/24",
-      userName: "Wade Warren",
-      paidAmount: "$35.00",
-      paymentType: "Online Payment",
-      income: "$8.00",
-    },
-    {
-      key: "#12337",
-      name: "Floyd Miles",
-      img: img1,
-      deliveryFee: "$15.00",
-      deliveryDate: "04/06/24",
-      userName: "Darlene Robertson",
-      paidAmount: "$15.00",
-      paymentType: "Online Payment",
-      income: "$5.00",
-    },
-
-
-  ];
-
-  return (
-    <div className='p-5 bg-white rounded-md'>
-
-      <div className="flex justify-between item-center ">
-        <div className="flex items-center gap-2">
-          <Link to={-1}><FaArrowLeft size={18} className='text-[var(--primary-color)] ' /></Link>
-          <span className='font-semibold text-[20px]'>Transaction</span></div>
-        <div>
-          <div className="relative">
-            <input
-              type="text"
-              placeholder="Search here..."
-              className="w-full pl-10 pr-4 py-1 rounded-md border border-gray-300 focus:border-blue-500 focus:outline-none focus:ring-1 "
+            {/* ডিটেইলস মডাল */}
+            <OrderDetailsModal 
+                open={isModalOpen} 
+                orderId={selectedOrderId} 
+                onClose={() => { setIsModalOpen(false); setSelectedOrderId(null); }} 
             />
-            <span className="absolute left-3 top-2.5 text-gray-400">
-
-              <CiSearch />
-            </span>
-          </div>
         </div>
-      </div>
+    );
+};
 
-      <div>
-        <TransactionCard />
-      </div>
-      <div className='mt-5'>
-        <Table dataSource={dataSource} columns={columns} className="custom-pagination" pagination={{
-          
-          pageSize: 5,
-          showTotal: (total, range) => `Showing ${range[0]}-${range[1]} out of ${total}`,
-          locale: {
-            items_per_page: '',
-            prev_page: 'Previous',
-            next_page: 'Next',
-          },
-        }} />
-      </div>
-
-
-    </div>
-  )
-}
-
-export default Transaction
+export default Transaction;
