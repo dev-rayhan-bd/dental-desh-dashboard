@@ -83,7 +83,12 @@ const Sidebar = () => {
           label: 'Privacy Policy',
           icon: <></>,
         },
-        
+        {
+  path: '/support',
+  label: 'Support Tickets',
+  icon: <MdOutlineDashboard size={25} />, 
+  sub_menu: false
+},
 
 
       ]

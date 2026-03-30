@@ -29,6 +29,23 @@ const settingsApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["Settings"],
     }),
+        getAllTickets: builder.query({
+      query: (params) => ({
+        url: "/support",
+        method: "GET",
+        params: params,
+      }),
+      providesTags: ["Support"],
+    }),
+
+   
+    resolveTicket: builder.mutation({
+      query: (id) => ({
+        url: `/support/resolve/${id}`,
+        method: "PATCH",
+      }),
+      invalidatesTags: ["Support"],
+    }),
   }),
 });
 
@@ -36,5 +53,7 @@ export const {
     useGetPrivacyPolicyQuery, 
     useUpdatePrivacyPolicyMutation,
     useGetTermsQuery,
-    useUpdateTermsMutation
+    useUpdateTermsMutation,
+    useGetAllTicketsQuery,
+    useResolveTicketMutation,
 } = settingsApi;

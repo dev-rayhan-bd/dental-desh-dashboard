@@ -17,6 +17,7 @@ import ForgetPassword from "../Pages/ForgetPassword/ForgetPassword";
 import Otp from "../Pages/Otp/Otp";
 import UpdatePassword from "../Pages/UpdatePassword/UpdatePassword";
 import App from "../App";
+import SupportPage from "../Pages/Support/SupportPage";
 
 
 export const router = createBrowserRouter([
@@ -42,7 +43,8 @@ export const router = createBrowserRouter([
             { path: '/faq', element: <FAQ /> },
             { path: '/terms-condition', element: <TremsCondition /> },
             { path: '/privacy-policy', element: <PrivacyPolicy /> },
-            { path: "/notification", element: <Notification /> }
+            { path: "/notification", element: <Notification /> },
+            { path: '/support', element: <SupportPage /> },
         ],
     },
     {
